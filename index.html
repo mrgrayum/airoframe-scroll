@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Airoframe — Scroll Mockup</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:auto; }
+  body {
+    background:#0b0b0f; color:#f5f5f7;
+    font-family:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* ---------- Intro ---------- */
+  .intro {
+    min-height:92vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:24px;
+    background:radial-gradient(1200px 700px at 50% 30%, #1c1c24 0%, #0b0b0f 60%);
+  }
+  .intro .brand { letter-spacing:.35em; font-size:13px; color:#ff8a1e; font-weight:700; margin-bottom:18px; }
+  .intro h1 { font-size:clamp(38px, 8vw, 76px); line-height:1.05; font-weight:800; max-width:12ch; }
+  .intro h1 span { color:#ff8a1e; }
+  .intro p { margin-top:18px; color:#a1a1a6; font-size:clamp(16px,2.5vw,21px); max-width:34ch; }
+  .intro .cue { margin-top:44px; color:#6e6e73; font-size:12px; letter-spacing:.3em; }
+  .intro .cue::after { content:""; display:block; width:1px; height:44px; margin:12px auto 0;
+    background:linear-gradient(#ff8a1e, transparent); }
+
+  /* ---------- Scroll stage (Apple style) ---------- */
+  #scroll-track { height:650vh; position:relative; }
+  #stage {
+    position:sticky; top:0; height:100vh; height:100dvh; overflow:hidden;
+    background:radial-gradient(1000px 700px at 50% 42%, #23232e 0%, #0b0b0f 65%);
+  }
+  #gl { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .headline {
+    position:absolute; left:0; right:0; top:9%; text-align:center; padding:0 20px;
+    opacity:0; transform:translateY(16px); pointer-events:none;
+  }
+  .headline h2 { font-size:clamp(28px, 6vw, 54px); font-weight:800; line-height:1.08; }
+  .headline h2 span { color:#ff8a1e; }
+  .headline p { margin-top:10px; color:#a1a1a6; font-size:clamp(15px,2.4vw,19px); }
+  .callout {
+    position:absolute; font-size:13px; font-weight:600; color:#f5f5f7; letter-spacing:.04em;
+    background:rgba(20,20,28,.72); border:1px solid rgba(255,255,255,.16);
+    padding:6px 10px; border-radius:999px; opacity:0; pointer-events:none; white-space:nowrap;
+    backdrop-filter:blur(6px);
+  }
+  .callout::before { content:""; position:absolute; width:26px; height:1px; background:rgba(255,255,255,.45); top:50%; }
+  .callout.left { right:58%; } .callout.left::before { left:100%; }
+  .callout.right { left:58%; } .callout.right::before { right:100%; }
+  #progress {
+    position:absolute; right:16px; top:50%; transform:translateY(-50%);
+    width:3px; height:120px; background:rgba(255,255,255,.14); border-radius:2px;
+  }
+  #progress-bar { width:100%; height:0%; background:#ff8a1e; border-radius:2px; }
+  #fallback {
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    text-align:center; padding:24px; color:#a1a1a6; font-size:17px;
+  }
+
+  /* ---------- Outro ---------- */
+  .outro { padding:90px 24px 120px; text-align:center; background:#0b0b0f; }
+  .outro h2 { font-size:clamp(28px,5vw,44px); font-weight:800; }
+  .outro h2 span { color:#ff8a1e; }
+  .outro p { margin:16px auto 0; color:#a1a1a6; max-width:52ch; font-size:17px; line-height:1.55; }
+  .outro .tag { display:inline-block; margin-top:26px; font-size:12px; letter-spacing:.25em; color:#6e6e73;
+    border:1px solid #2c2c33; padding:8px 14px; border-radius:999px; }
+</style>
+</head>
+<body>
+
+<section class="intro">
+  <div class="brand">AIROFRAME</div>
+  <h1>Too good to <span>throw.</span></h1>
+  <p>Your ace disc, your first tournament win, the one with the story. It doesn't belong in a bin.</p>
+  <div class="cue">SCROLL</div>
+</section>
+
+<!-- The pinned stage: as the track scrolls past, JS scrubs the 3D scene. -->
+<div id="scroll-track">
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <div id="fallback">This mockup needs WebGL.<br>Try opening it in Safari or Chrome.</div>
+
+    <div class="headline" id="h1">
+      <h2>It starts with <span>the disc.</span></h2>
+      <p>The one you'd never throw again — but never get rid of.</p>
+    </div>
+    <div class="headline" id="h2">
+      <h2>Nine pieces. <span>One job.</span></h2>
+      <p>Hold it dead-center, hold it secure, show all of it.</p>
+    </div>
+    <div class="headline" id="h3">
+      <h2>Center Stage <span>mounting.</span></h2>
+      <p>The puck centers the disc. The clips grip the rim — never the face.</p>
+    </div>
+    <div class="headline" id="h4">
+      <h2>On the wall <span>in under a minute.</span></h2>
+      <p>3M damage-free strips or a nail. No thumbtacks were harmed.</p>
+    </div>
+
+    <div class="callout left"  id="c1" style="top:34%;">Frame rails ×4</div>
+    <div class="callout right" id="c2" style="top:46%;">Rim clips ×4</div>
+    <div class="callout left"  id="c3" style="top:60%;">Center Stage puck</div>
+    <div class="callout right" id="c4" style="top:70%;">Wall plate</div>
+
+    <div id="progress"><div id="progress-bar"></div></div>
+  </div>
+</div>
+
+<section class="outro">
+  <h2>Because your prized plastic deserves <span>better than a thumbtack.</span></h2>
+  <p>This is a placeholder-geometry mockup of the Apple-style scroll experience. When the real
+     Fusion 360 model arrives, it drops into this exact page as a .glb — same scroll, same timing,
+     your actual parts.</p>
+  <div class="tag">AIROFRAME · SCROLL MOCKUP V1</div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  var canvas = document.getElementById('gl');
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  } catch (e) {
+    document.getElementById('fallback').style.display = 'flex';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0, 0.4, 9.2);
+  camera.lookAt(0, 0, 0);
+
+  /* Lights — bright and multi-source so nothing renders black-on-black */
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  var key = new THREE.DirectionalLight(0xffffff, 1.05);
+  key.position.set(4, 6, 7); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xffb066, 0.7);
+  rim.position.set(-6, 2, -4); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xbfd4ff, 0.35);
+  fill.position.set(-4, -3, 6); scene.add(fill);
+
+  /* Materials */
+  var matDisc  = new THREE.MeshStandardMaterial({ color: 0xff8a1e, roughness: 0.35, metalness: 0.05 });
+  var matDiscIn= new THREE.MeshStandardMaterial({ color: 0xffa64d, roughness: 0.4,  metalness: 0.05 });
+  var matRail  = new THREE.MeshStandardMaterial({ color: 0xd8d8de, roughness: 0.32, metalness: 0.65 });
+  var matClip  = new THREE.MeshStandardMaterial({ color: 0x3a3a42, roughness: 0.45, metalness: 0.4,
+                                                   emissive: 0x111114 });
+  var matPlate = new THREE.MeshStandardMaterial({ color: 0x8e8e96, roughness: 0.5,  metalness: 0.5 });
+  var matWall  = new THREE.MeshStandardMaterial({ color: 0x2e2e38, roughness: 0.95, metalness: 0 });
+
+  var product = new THREE.Group(); scene.add(product);
+
+  /* Wall (fades in at the end) */
+  var wall = new THREE.Mesh(new THREE.PlaneGeometry(30, 18), matWall.clone());
+  wall.material.transparent = true; wall.material.opacity = 0;
+  wall.position.z = -1.15; wall.receiveShadow = true; scene.add(wall);
+
+  /* Back / wall plate */
+  var plate = new THREE.Mesh(new THREE.BoxGeometry(3.5, 3.5, 0.1), matPlate);
+  plate.position.z = -0.55; plate.castShadow = true; product.add(plate);
+
+  /* Center Stage puck */
+  var puck = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.3, 40), matClip);
+  puck.rotation.x = Math.PI / 2; puck.position.z = -0.32; product.add(puck);
+
+  /* Disc — cylinder + recessed inner + stamp rings */
+  var disc = new THREE.Group();
+  var discBody = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.38, 0.16, 72), matDisc);
+  discBody.rotation.x = Math.PI / 2; discBody.castShadow = true; disc.add(discBody);
+  var discIn = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.08, 0.175, 72), matDiscIn);
+  discIn.rotation.x = Math.PI / 2; disc.add(discIn);
+  var ringMat = new THREE.MeshBasicMaterial({ color: 0xfff3e2 });
+  [0.78, 0.4].forEach(function (r) {
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.016, 10, 90), ringMat);
+    ring.position.z = 0.095; disc.add(ring);
+  });
+  var dot = new THREE.Mesh(new THREE.CircleGeometry(0.07, 24), ringMat);
+  dot.position.z = 0.096; disc.add(dot);
+  product.add(disc);
+
+  /* Frame rails — top, bottom, left, right */
+  var RAIL_D = 3.3, RAIL_T = 0.3, RAIL_Z = 0.22;
+  function rail(w, h, x, y) {
+    var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.24), matRail);
+    m.position.set(x, y, RAIL_Z); m.castShadow = true; product.add(m); return m;
+  }
+  var rails = [
+    rail(RAIL_D + RAIL_T, RAIL_T, 0,  RAIL_D / 2),
+    rail(RAIL_D + RAIL_T, RAIL_T, 0, -RAIL_D / 2),
+    rail(RAIL_T, RAIL_D - RAIL_T, -RAIL_D / 2, 0),
+    rail(RAIL_T, RAIL_D - RAIL_T,  RAIL_D / 2, 0)
+  ];
+  var railHome = rails.map(function (m) { return m.position.clone(); });
+  var railOut = [
+    new THREE.Vector3(0,  2.6, 0.9), new THREE.Vector3(0, -2.6, 0.9),
+    new THREE.Vector3(-2.6, 0, 0.9), new THREE.Vector3( 2.6, 0, 0.9)
+  ];
+
+  /* Rim clips ×4 — at 45° points on the rim */
+  var clips = [], clipHome = [], clipOut = [];
+  [45, 135, 225, 315].forEach(function (deg) {
+    var a = deg * Math.PI / 180;
+    var c = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.42), matClip);
+    var hx = Math.cos(a) * 1.5, hy = Math.sin(a) * 1.5;
+    c.position.set(hx, hy, 0.16); c.rotation.z = a - Math.PI / 2; c.castShadow = true;
+    product.add(c); clips.push(c);
+    clipHome.push(c.position.clone());
+    clipOut.push(new THREE.Vector3(hx * 1.9, hy * 1.9, 1.5));
+  });
+
+  /* ---------- Scroll choreography ---------- */
+  var track = document.getElementById('scroll-track');
+  var headlines = ['h1','h2','h3','h4'].map(function (id) { return document.getElementById(id); });
+  var callouts  = ['c1','c2','c3','c4'].map(function (id) { return document.getElementById(id); });
+  var bar = document.getElementById('progress-bar');
+
+  function targetProgress() {
+    var r = track.getBoundingClientRect();
+    var total = track.offsetHeight - window.innerHeight;
+    var done = Math.min(Math.max(-r.top, 0), total);
+    return total > 0 ? done / total : 0;
+  }
+  function clamp01(v) { return Math.min(Math.max(v, 0), 1); }
+  function seg(p, a, b) { return clamp01((p - a) / (b - a)); }
+  function ease(t) { return t * t * (3 - 2 * t); }
+  function fade(el, v) {
+    el.style.opacity = v.toFixed(3);
+    el.style.transform = 'translateY(' + ((1 - v) * 16) + 'px)';
+  }
+
+  var cur = 0;
+  function frame() {
+    var target = targetProgress();
+    cur += (target - cur) * 0.085;               /* the Apple smoothness: glide toward the scroll */
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    var p = cur;
+
+    /* explode amount: in 0.22–0.5, hold, back out 0.62–0.86 */
+    var ex = ease(seg(p, 0.22, 0.5)) * (1 - ease(seg(p, 0.62, 0.86)));
+
+    rails.forEach(function (m, i) {
+      m.position.lerpVectors(railHome[i], railOut[i], ex);
+      m.rotation.z = ex * (i % 2 ? -0.22 : 0.22);
+    });
+    clips.forEach(function (m, i) {
+      m.position.lerpVectors(clipHome[i], clipOut[i], ex);
+    });
+    plate.position.z = -0.55 - ex * 1.5;
+    puck.position.z  = -0.32 - ex * 0.8;
+    disc.position.z  = ex * 0.35;
+
+    /* rotation: gentle turn early, settle front-on at the end */
+    product.rotation.y = -0.7 + ease(seg(p, 0, 0.35)) * 0.9 - ease(seg(p, 0.62, 0.9)) * 0.2;
+    product.rotation.x = 0.14 * (1 - ease(seg(p, 0.6, 0.9)));
+    disc.rotation.z = ease(seg(p, 0, 0.3)) * 0.8;
+
+    /* final beat: wall in, product settles back */
+    var fin = ease(seg(p, 0.86, 1));
+    wall.material.opacity = fin;
+    var s = 1 - fin * 0.13;
+    product.scale.set(s, s, s);
+    product.position.y = -fin * 0.1;
+
+    /* headlines */
+    fade(headlines[0], (1 - seg(p, 0.16, 0.26)) * seg(p, 0.0, 0.03) + (p < 0.02 ? 1 : 0) * 0);
+    headlines[0].style.opacity = (p < 0.18 ? 1 - seg(p, 0.13, 0.18) : 0);
+    headlines[0].style.transform = 'translateY(0px)';
+    fade(headlines[1], seg(p, 0.3, 0.4) * (1 - seg(p, 0.52, 0.6)));
+    fade(headlines[2], seg(p, 0.6, 0.68) * (1 - seg(p, 0.8, 0.87)));
+    fade(headlines[3], seg(p, 0.88, 0.96));
+
+    /* callouts only during the exploded beat */
+    var co = seg(p, 0.42, 0.5) * (1 - seg(p, 0.58, 0.65));
+    callouts.forEach(function (el, i) {
+      el.style.opacity = (co * (0.55 + 0.45 * seg(p, 0.44 + i * 0.02, 0.52 + i * 0.02))).toFixed(3);
+    });
+
+    bar.style.height = (p * 100).toFixed(1) + '%';
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  frame();
+})();
+</script>
+</body>
+</html>
